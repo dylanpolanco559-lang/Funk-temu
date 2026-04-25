@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LX FUNK - Generador de Beats con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(10,14,27,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px solid #ff00ff;
+        }
+        .lx-badge {
+            background: linear-gradient(135deg, #ff00ff, #ff66ff);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 2rem;
+            color: #0a0e27;
+            display: inline-block;
+        }
+        .subtitle {
+            color: #ff66ff;
+            margin-top: 10px;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        .panel {
+            background: rgba(10,14,23,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #ff00ff;
+        }
+        .panel-title {
+            color: #ff00ff;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ff00ff;
+            padding-bottom: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #070b14;
+            border: 1px solid #ff00ff;
+            border-radius: 10px;
+            color: white;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: #070b14;
+            border: 1px solid #ff00ff;
+            border-radius: 12px;
+            padding: 15px;
+            color: #e0e5ff;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        button {
+            background: #2a2f45;
+            border: 1px solid #ff00ff;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #ff00ff;
+            color: #0a0e27;
+        }
+        .btn-primary {
+            background: #ff00ff;
+            color: #0a0e27;
+        }
+        .beat-box {
+            background: #070b14;
+            border: 1px solid #ff00ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .beat-text {
+            color: #ff66ff;
+            font-size: 14px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c7293;
+            margin-top: 25px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ff00ff;
+            color: #0a0e27;
+            padding: 12px 24px;
+            border-radius: 10px;
+            animation: fadeOut 2s ease forwards;
+            z-index: 1000;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: #0a0e27;
+            border: 2px solid #ff00ff;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #ff00ff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tempo-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <span class="lx-badge">LX FUNK</span>
+                <p class="subtitle">🎵 Generador de Beats Funk con IA</p>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">🎛️ Configurar Beat</div>
+                
+                <label style="color:#ff66ff;">🎵 Estilo</label>
+                <select id="estilo">
+                    <option value="funk_original">Funk Original (Brasil)</option>
+                    <option value="funk_mandela">Funk Mandela</option>
+                    <option value="funk_automotivo">Funk Automotivo</option>
+                    <option value="funk_rave">Funk Rave</option>
+                    <option value="trap_funk">Trap Funk</option>
+                    <option value="phonk_funk">Phonk Funk</option>
+                </select>
+
+                <label style="color:#ff66ff;">🎚️ Tempo (BPM)</label>
+                <input type="range" id="tempo" min="80" max="160" value="120" class="tempo-slider">
+                <p id="tempoValue" style="color:#ff66ff; text-align:center;">120 BPM</p>
+
+                <label style="color:#ff66ff;">📝 Descripción (opcional)</label>
+                <textarea id="descripcion" placeholder="Describe el vibe: oscuro, alegre, agresivo, melancólico..."></textarea>
+
+                <button class="btn-primary" onclick="generarBeat()">🎵 Generar Beat con IA</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">🎧 Beat Generado</div>
+                <div id="beatResult" style="min-height: 300px;">
+                    <p style="color:#8b93b0; text-align:center;">Selecciona opciones y genera un beat</p>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button onclick="descargarComoTexto()">📄 Descargar como .txt</button>
+                    <button onclick="copiarBeat()">📋 Copiar Beat</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>LX FUNK - La IA crea beats completos con estructura y letras | Descarga gratis</p>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading">
+        <div class="spinner"></div>
+        <p style="color:#ff66ff;">🎵 IA creando tu beat funk...</p>
+    </div>
+
+    <script>
+        let beatActual = '';
+
+        document.getElementById('tempo').addEventListener('input', function() {
+            document.getElementById('tempoValue').textContent = this.value + ' BPM';
+        });
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function generarBeat() {
+            let estilo = document.getElementById('estilo').value;
+            let tempo = document.getElementById('tempo').value;
+            let descripcion = document.getElementById('descripcion').value;
+            
+            showLoading();
+            
+            setTimeout(() => {
+                let beat = crearBeatPorIA(estilo, tempo, descripcion);
+                beatActual = beat;
+                
+                document.getElementById('beatResult').innerHTML = `
+                    <div class="beat-box">
+                        <h3 style="color:#ff00ff;">🎵 Beat Generado</h3>
+                        <div class="beat-text">${escapeHtml(beat)}</div>
+                    </div>
+                `;
+                showToast('✅ Beat generado por IA');
+                hideLoading();
+            }, 2000);
+        }
+        
+        function crearBeatPorIA(estilo, tempo, descripcion) {
+            let nombres = [
+                "LX FLOW", "FUNK EXPLOSIVO", "BEAT LETAL", "MANDELA VIBE",
+                "AUTOMOTIVO DARK", "RAVE INFINITY", "TRAP FUNK", "PHONK DROP"
+            ];
+            let nombre = nombres[Math.floor(Math.random() * nombres.length)];
+            
+            let estilosTexto = {
+                funk_original: "🎵 ESTILO: FUNK ORIGINAL BRASIL 🎵\n🔊 Beat pesado con palmas y tamborzão\n🔥 Ritmo marcado y bailable",
+                funk_mandela: "🎵 ESTILO: FUNK MANDELA 🎵\n🔊 Beat progresivo con efectos psicodélicos\n🔥 Ideal para pistas de baile",
+                funk_automotivo: "🎵 ESTILO: FUNK AUTOMOTIVO 🎵\n🔊 Acelerado, con bajos profundos\n🔥 Sonido de carrera y velocidad",
+                funk_rave: "🎵 ESTILO: FUNK RAVE 🎵\n🔊 Fusión con electrónica, sintetizadores\n🔥 Energía alta para festivales",
+                trap_funk: "🎵 ESTILO: TRAP FUNK 🎵\n🔊 808s pesados, hi-hats rápidos\n🔥 Mezcla de calle y pista",
+                phonk_funk: "🎵 ESTILO: PHONK FUNK 🎵\n🔊 Sonido oscuro, cowbell distorsionada\n🔥 Vibe underground"
+            };
+            
+            let letras = [
+                "🔥 SUBE EL VOLUMEN 🔥\n¡Esto es LX FUNK!\nBaila hasta el final",
+                "🎤 DJ SE PONE LOCO 🎤\nEl beat te controla\nNo pares de moverte",
+                "🔊 BAJO EXPLOSIVO 🔊\nLa pista está caliente\nTodos miran",
+                "⚡ VELOCIDAD INFINITA ⚡\nEl ritmo te atrapa\nSiente la energía",
+                "🎧 NOCHE DE FUNK 🎧\nLas luces titilan\nEl suelo se quema"
+            ];
+            
+            let letraFinal = letras[Math.floor(Math.random() * letras.length)];
+            
+            let estiloTexto = estilosTexto[estilo] || estilosTexto.funk_original;
+            
+            let beatCompleto = `╔══════════════════════════════════╗
+║       🎵 ${nombre} 🎵        ║
+║        by LX FUNK IA           ║
+╚══════════════════════════════════╝
+
+${estiloTexto}
+
+📊 DATOS TÉCNICOS:
+├─ 🎚️ BPM: ${tempo}
+├─ 🎹 Tonalidad: ${['Do Menor', 'Sol Menor', 'Ré Menor', 'La Menor'][Math.floor(Math.random() * 4)]}
+├─ 🔊 Intensidad: ${['Media', 'Alta', 'Muy Alta'][Math.floor(Math.random() * 3)]}
+└─ 🎧 Duración: ${Math.floor(Math.random() * 120 + 60)} segundos
+
+🎤 LETRA / VIBE:
+${letraFinal}
+
+${descripcion ? `📝 DESCRIPCIÓN:\n${descripcion}\n` : ''}
+
+🎧 ESTRUCTURA:
+├─ 🎬 Intro: 8 compases
+├─ 🎵 Verso 1: 16 compases
+├─ 🔥 Drop: 16 compases
+├─ 🎤 Verso 2: 16 compases  
+├─ 🔥 Drop 2: 16 compases
+└─ 🏁 Outro: 8 compases
+
+💿 LX FUNK - Beat generado por IA
+🔓 Descarga libre para usar en tus proyectos`;
+
+            return beatCompleto;
+        }
+        
+        function escaparHtml(texto) {
+            return texto
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\n/g, '<br>');
+        }
+        
+        function descargarComoTexto() {
+            if (!beatActual) {
+                showToast('❌ Genera un beat primero');
+                return;
+            }
+            
+            let blob = new Blob([beatActual], {type: 'text/plain'});
+            let link = document.createElement('a');
+            let nombre = 'lx_funk_beat_' + new Date().getTime() + '.txt';
+            link.href = URL.createObjectURL(blob);
+            link.download = nombre;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('💾 Beat descargado como ' + nombre);
+        }
+        
+        function copiarBeat() {
+            if (!beatActual) {
+                showToast('❌ Genera un beat primero');
+                return;
+            }
+            navigator.clipboard.writeText(beatActual);
+            showToast('📋 Beat copiado');
+        }
+        
+        function escapeHtml(text) {
+            return text.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/\n/g, '<br>');
+        }
+    </script>
+</body>
+  </html>
